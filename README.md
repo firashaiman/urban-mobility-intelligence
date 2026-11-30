@@ -1,81 +1,28 @@
 # Urban Mobility Intelligence
 
-**A Big Data Dashboard Integrating GTFS Schedules and Commuter Sentiment in Malaysia**
+Final-year project by **Muhammad Firas Haiman Bin Taha**, Universiti Teknologi MARA. The project combines Malaysia’s GTFS schedules and station reviews in Power BI to explore planned services and commuter feedback.
 
-Final Year Project by **Muhammad Firas Haiman Bin Taha** · Bachelor of Information Technology (Hons.), Universiti Teknologi MARA
+## What the data shows
 
-[Open the Power BI report](https://app.powerbi.com/view?r=eyJrIjoiYTE1YTBlMGUtMTUzMC00NDZjLThmN2ItMmRlYWUyMmI3NzYxIiwidCI6ImNkY2JiMGUyLTlmZWEtNGY1NC04NjcwLTY3MjcwNzc5N2FkYSIsImMiOjEwfQ%3D%3D&pageName=682d2257edbe6009a410) · [Dashboard page](https://amadslah62.wixsite.com/transit-insight/dashboard) · [Project website](https://amadslah62.wixsite.com/transit-insight)
+- The public-transit scope covers **LRT, MRT, KTM, Monorail, BRT, and BAS.MY**. BAS.MY appears in the schedule data. The station review charts cover the five rail and BRT modes.
+- The review export contains **25,317 records across 309 unique place IDs** dated June 2012 to May 2026. MRT averaged **4.37 stars across 5,687 review records**. BRT averaged **3.76 stars across 106 records** but had a slightly higher mean scaled text score (**3.27 vs. 3.21**). Stars are given by reviewers, while VADER scores review text. The unequal sample sizes and small text-score gap preclude a reliable sentiment ranking.
+- **13,689 records** had neither original nor translated review text and received the original pipeline’s zero sentiment score. The resulting neutral share includes missing text. A manual accuracy check by language and translation status is pending.
 
-## Problem and objectives
+## Schedule validation
 
-Public transport schedules are published across different operators, while commuter feedback is recorded separately in station reviews. This project brings both sources into a single Power BI report so users can explore scheduled services alongside commuter ratings and sentiment.
+The Prasarana feed sample contains `frequencies.txt`. The schedule script now expands template trips into departures while retaining the template ID. A headway-based service with no exact timetable is explicitly labelled **Estimated headway**. In the tested feed sample, LRT, MRT, Monorail, and BRT each produced stop records in all five time bands after expansion.
 
-- Standardize GTFS schedule data across KTMB, Prasarana and selected BAS.MY networks in Peninsular Malaysia.
-- Classify commuter review sentiment and present it alongside station ratings.
-- Build an interactive report for exploring routes, modes and scheduled activity by time of day.
-- Evaluate the platform through a quasi-experimental pre/post study and user acceptance testing.
+![Rail time-band coverage after frequency expansion](screenshots/rail-time-band-coverage.png)
 
-## Analytical workflow
+This coverage check uses the available feed sample. The original Power BI time-band findings are not carried forward. The expansion does not apply date-specific service exceptions, measure passengers, or measure actual speeds.
 
-1. **Prepare schedule data with Python and Pandas.** Join GTFS routes, trips, stops, stop times and service calendars. Derive scheduled dwell and travel times between stops, then classify records by time period.
-2. **Prepare and score reviews.** Join review exports to station metadata by `place_id`. Use NLTK VADER to score English translations where available, with the original review text as a fallback.
-3. **Store and query analytical tables.** Use Hadoop HDFS for storage and Apache Hive for querying.
-4. **Build the Power BI report.** Model the prepared data and use DAX measures to support interactive filtering and comparisons. Present the report through the Wix project website.
+## Methods and documentation
 
-## Dashboard pages
-
-| Page | What it covers |
-|---|---|
-| Overview | Summary of the transport and commuter feedback data |
-| Operational Insights | Routes, stops and schedule-derived metrics |
-| Sentiment Analysis | Station ratings and review sentiment |
-| Peak Hour Insights | Scheduled activity across time periods |
-| User Manual | How to navigate and use the dashboard |
-
-## Dashboard preview
-
-Screenshots from the submitted FYP. Use the live Power BI link above to interact with the report and its filters.
-
-### Overview
-
-![Overview with stop counts, station ratings, and sentiment breakdown](screenshots/overview.jpg)
-
-### Operational Insights
-
-![Transport mode filters, stop map, and scheduled segment metrics](screenshots/operational-insights.jpg)
-
-### Sentiment Analysis
-
-![VADER sentiment scores and review sentiment distributions by transport mode](screenshots/sentiment-analysis.jpg)
-
-### Peak Hour Insights
-
-![Scheduled activity, dwell time, and estimated speed by time period](screenshots/peak-hour-insights.jpg)
-
-The schedule data describes planned service. The time-period charts summarize scheduled activity and do not measure passenger demand.
-
-## Project documentation
-
+- [Run the Python pipelines](docs/running-the-project.md)
 - [Data sources and column definitions](docs/data-dictionary.md)
-- [How to run the reconstructed Python pipelines](docs/running-the-project.md)
-
-## Findings from the original outputs
-
-- The final operations export contains **288,719 rows** across KTM, LRT, MRT, Monorail, BRT and BAS.MY. BAS.MY accounts for **283,236 rows**, so comparisons across modes should account for the difference in dataset size.
-- In the export's `Peak_Hour_Flag` field, **Mid-Day Off-Peak** is the most common named time period, with **127,155 rows**.
-- The sentiment export contains **25,317 review records**. The most frequent label was **Neutral**. The original scoring workflow also assigns a zero score when review text is missing, which affects how the neutral category should be interpreted.
-
-## Evaluation and limitations
-
-The FYP evaluated the platform through a quasi-experimental pre/post study and user acceptance testing. The acceptance testing covered perceived ease of use, perceived usefulness, attitude and behavioural intention.
-
-- GTFS represents planned service. Schedule-derived metrics cannot measure actual ridership, delays or cancellations.
-- Coverage varies by operator and region. The dashboard reflects the feeds and station reviews available for the project.
-- Review sentiment depends on which users leave feedback, the quality of translations and how VADER handles context and mixed-language text.
-- The public project showcase uses the live dashboard and documentation. The Google Maps review exports are kept private.
+- **Evaluation methods:** The FYP used a pre/post evaluation and user acceptance testing. Participant counts and outcome scores are pending verification against the source evaluation records.
+- **Review data:** The pipeline matches review records to station metadata by place ID and prefers English translations before falling back to original text. Raw exports are kept private. The portfolio currently presents aggregate findings while review-data permissions and the public report’s drill-through exposure are checked.
 
 ## Data source
 
-Official GTFS feeds are published by Malaysia's open data portal under **CC BY 4.0**. The project combines source tables and derives additional analytical fields.
-
-[GTFS Static API documentation](https://developer.data.gov.my/realtime-api/gtfs-static.en) · [CC BY 4.0 licence](https://creativecommons.org/licenses/by/4.0/)
+Official GTFS feeds are published through [Malaysia’s Open Data Portal](https://developer.data.gov.my/realtime-api/gtfs-static.en) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Feeds may differ from the FYP snapshot. See the [GTFS frequency specification](https://gtfs.org/documentation/schedule/reference/#frequenciestxt) for the difference between exact and estimated departures.
