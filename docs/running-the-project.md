@@ -1,6 +1,6 @@
-# Running the reconstructed pipelines
+# Running the Python pipelines
 
-The scripts were reconstructed after the FYP using the report, source samples, and original exports. The live Power BI report presents the original analysis. Running the scripts with current feeds can produce different results as operators update their schedules.
+Use the commands below with local source files. Operator feeds can change, so outputs depend on the snapshot you download.
 
 ## Setup on Windows
 
@@ -16,7 +16,7 @@ The VADER lexicon is required for the sentiment script.
 
 ## Build the schedule dataset
 
-Download the [Prasarana Rapid Rail KL feed](https://api.data.gov.my/gtfs-static/prasarana?category=rapid-rail-kl). Extract the ZIP so `trips.txt`, `routes.txt`, `stops.txt`, and `stop_times.txt` are directly inside `data/raw/prasarana/`. Keep `calendar.txt` in the same folder if the feed includes it.
+Download the [Prasarana Rapid Rail KL feed](https://api.data.gov.my/gtfs-static/prasarana?category=rapid-rail-kl). Extract the ZIP so `trips.txt`, `routes.txt`, `stops.txt`, and `stop_times.txt` are directly inside `data/raw/prasarana/`. Keep `calendar.txt` and `frequencies.txt` in the same folder when the feed includes them.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/build_operations.py --source prasarana data/raw/prasarana --output outputs/operations.csv
@@ -24,7 +24,7 @@ Download the [Prasarana Rapid Rail KL feed](https://api.data.gov.my/gtfs-static/
 
 For other operators, extract each feed into its own folder and repeat `--source`. Use `ktmb` for KTMB and `basmy` for each BAS.MY feed. See the [official feed list](https://developer.data.gov.my/realtime-api/gtfs-static.en) and the [data dictionary](data-dictionary.md) for sources and column definitions.
 
-Each output row represents a scheduled stop record. The script uses the recurring weekly calendar where available. It does not expand frequency templates into individual departures or apply date-specific service exceptions.
+Each output row represents a scheduled stop record. The script uses the recurring weekly calendar where available. When `frequencies.txt` is present, the script expands each template over its headway window. Frequency-based service with absent or zero `exact_times` is labeled `Estimated headway`. Records with `exact_times=1` are labeled `Exact frequency`. Date-specific service exceptions are outside this export.
 
 ## Try the sentiment pipeline with synthetic data
 

@@ -20,6 +20,7 @@ The official GTFS feeds are licensed under [CC BY 4.0](https://creativecommons.o
 | `trips.txt` | Trips, directions and service IDs | `trip_id`, `route_id`, `service_id` |
 | `stops.txt` | Stop names and coordinates | `stop_id` |
 | `stop_times.txt` | Scheduled arrival and departure times in stop order | `trip_id`, `stop_id`, `stop_sequence` |
+| `frequencies.txt` | Headway windows for frequency-based trips | `trip_id` |
 | `calendar.txt` | Days of the week and dates when a service runs | `service_id` |
 | `calendar_dates.txt` | Date-specific service additions or removals, where supplied | `service_id`, `date` |
 
@@ -31,7 +32,8 @@ Reference file: `final_transit_master_combined.csv`. Each row represents a sched
 |---|---|
 | `Route_id`, `Route_long_name` | Source route identifier and descriptive name |
 | `Transport_type` | Mode or operator label used for reporting |
-| `Trip_id`, `Stop_id` | Source identifiers for the trip and current stop |
+| `Trip_id`, `Stop_id` | Trip instance identifier and source stop identifier |
+| `Template_Trip_id`, `Departure_Source` | Original trip ID and whether the record is from a timetable, an exact frequency, or an estimated headway |
 | `Arrival_time`, `Departure_time` | Scheduled times at the current stop |
 | `Stop_name`, `Stop_lat`, `Stop_lon` | Current stop name, latitude and longitude |
 | `Stop_search` | Search label for the current stop |
@@ -43,7 +45,7 @@ Reference file: `final_transit_master_combined.csv`. Each row represents a sched
 | `Service_Days` | Service-day information where available |
 | `Peak_Hour_Flag`, `Time_of_Day` | Time-band labels. The original export uses `Time_of_Day` for KTM and `Peak_Hour_Flag` for the other modes. |
 
-The distance is a straight-line estimate between stops. Schedule-derived times and speeds describe planned service. For cross-mode time-band comparisons, use the populated field for each mode and keep unknown periods visible as a separate category.
+The distance is a straight-line estimate between stops. Schedule-derived times and speeds describe planned service. Compare time-band coverage only after checking the source feed and accounting for frequency windows and service calendars.
 
 ## Sentiment export
 
@@ -62,3 +64,7 @@ Reference file: `combined_transit_reviews.csv`. Each row represents a review rec
 | `sentiment_rating_scaled` | Compound score mapped to a 1–5 scale using `(sentiment_score + 1) * 2 + 1` |
 
 The scoring workflow prefers translated English text and falls back to the original text. In the original export, records with neither text field received a compound score of zero and were labeled Neutral. The scaled sentiment score comes from text analysis. `rating` records the stars selected by the reviewer.
+
+## Reporting labels
+
+Use **scheduled stop records** for row counts, **scheduled dwell time** for departure minus arrival, **scheduled inter-stop travel time** for consecutive stops, and **estimated inter-stop speed** for straight-line distance divided by scheduled travel time. Use **estimated headway departure** where exact times are absent. Use **review star rating** for reviewer-assigned stars and **scaled VADER score** for text sentiment on the 1–5 scale. Legacy Power BI screenshots may show earlier labels and are historical references.
